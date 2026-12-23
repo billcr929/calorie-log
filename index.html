@@ -1,0 +1,132 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#14181d">
+  <meta name="description" content="A simple calorie and weight log. No ads, no food database, no account.">
+  <title>Calorie Log</title>
+  <link rel="manifest" href="manifest.webmanifest">
+  <link rel="icon" href="icons/icon-192.png" type="image/png">
+  <link rel="apple-touch-icon" href="icons/icon-192.png">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <main id="app">
+    <!-- TODAY -->
+    <section id="view-today" class="view active" aria-label="Today">
+      <header class="day-nav">
+        <button class="icon-btn" id="prev-day" aria-label="Previous day">&#8249;</button>
+        <button class="day-label" id="day-label" aria-label="Go to today">Today</button>
+        <button class="icon-btn" id="next-day" aria-label="Next day">&#8250;</button>
+      </header>
+
+      <div class="card summary">
+        <div class="big" id="total">0</div>
+        <div class="sub" id="target-line">Set a daily target in Settings</div>
+        <div class="bar"><div class="fill" id="bar-fill"></div></div>
+        <div class="avg" id="avg-line"></div>
+      </div>
+
+      <form class="card add" id="add-form" autocomplete="off">
+        <div class="chips" id="meal-chips" role="radiogroup" aria-label="Meal">
+          <button type="button" class="chip" data-meal="Breakfast">Breakfast</button>
+          <button type="button" class="chip" data-meal="Lunch">Lunch</button>
+          <button type="button" class="chip" data-meal="Dinner">Dinner</button>
+          <button type="button" class="chip" data-meal="Snack">Snack</button>
+        </div>
+        <div class="row">
+          <input id="cal-input" type="number" inputmode="numeric" pattern="[0-9]*" min="1" max="20000" placeholder="Calories" aria-label="Calories" required>
+          <button type="submit" class="primary">Add</button>
+        </div>
+      </form>
+
+      <ul class="list" id="meal-list"></ul>
+      <p class="empty" id="meal-empty">Nothing logged for this day yet.</p>
+    </section>
+
+    <!-- WEIGHT -->
+    <section id="view-weight" class="view" aria-label="Weight">
+      <form class="card add" id="weight-form" autocomplete="off">
+        <div class="row">
+          <input id="weight-input" type="number" inputmode="decimal" step="0.1" min="1" max="2000" placeholder="Weight" aria-label="Weight" required>
+          <input id="weight-date" type="date" aria-label="Date" required>
+        </div>
+        <button type="submit" class="primary wide">Log weight</button>
+      </form>
+
+      <div class="card">
+        <div class="chart-head">
+          <div id="weight-stats" class="stats"></div>
+          <div class="seg" id="range-seg">
+            <button type="button" data-range="30">30d</button>
+            <button type="button" data-range="90">90d</button>
+            <button type="button" data-range="365">1y</button>
+            <button type="button" data-range="0">All</button>
+          </div>
+        </div>
+        <div id="chart" class="chart"></div>
+        <div class="legend"><span class="dot pts"></span>Weigh-ins <span class="dot avgl"></span>7-day average</div>
+      </div>
+
+      <ul class="list" id="weight-list"></ul>
+      <p class="empty" id="weight-empty">No weigh-ins yet.</p>
+    </section>
+
+    <!-- SETTINGS -->
+    <section id="view-settings" class="view" aria-label="Settings">
+      <form class="card" id="settings-form" autocomplete="off">
+        <label class="field">
+          <span>Daily calorie target</span>
+          <input id="target-input" type="number" inputmode="numeric" min="0" max="20000" placeholder="e.g. your number">
+        </label>
+        <label class="field">
+          <span>Weight unit</span>
+          <select id="unit-select">
+            <option value="lb">lb</option>
+            <option value="kg">kg</option>
+          </select>
+        </label>
+        <button type="submit" class="primary wide">Save</button>
+      </form>
+
+      <div class="card">
+        <h2>Your data</h2>
+        <p class="note">Everything stays on this phone, in this browser. Nothing is sent anywhere. Export a backup now and then, so a new phone or cleared browser data doesn't lose your logs.</p>
+        <div class="btn-col">
+          <button type="button" id="export-json">Export backup (JSON)</button>
+          <button type="button" id="export-csv">Export spreadsheet (CSV)</button>
+          <button type="button" id="import-btn">Import backup</button>
+          <input type="file" id="import-file" accept="application/json,.json" hidden>
+          <button type="button" id="clear-btn" class="danger">Delete all data</button>
+        </div>
+        <p class="note" id="storage-note"></p>
+      </div>
+      <p class="version">Calorie Log v<span id="app-version"></span></p>
+    </section>
+  </main>
+
+  <nav class="tabs" aria-label="Sections">
+    <button class="tab active" data-view="today">Food</button>
+    <button class="tab" data-view="weight">Weight</button>
+    <button class="tab" data-view="settings">Settings</button>
+  </nav>
+
+  <dialog id="edit-dialog">
+    <form method="dialog" id="edit-form">
+      <h2 id="edit-title">Edit</h2>
+      <div class="chips" id="edit-chips"></div>
+      <input id="edit-value" type="number" inputmode="decimal" step="any" required>
+      <div class="row">
+        <button value="delete" class="danger" id="edit-delete">Delete</button>
+        <button value="cancel" formnovalidate>Cancel</button>
+        <button value="save" class="primary">Save</button>
+      </div>
+    </form>
+  </dialog>
+
+  <div id="toast" role="status" aria-live="polite"></div>
+
+  <script src="app.js"></script>
+</body>
+</html>
